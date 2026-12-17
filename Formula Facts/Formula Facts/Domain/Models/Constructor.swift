@@ -8,5 +8,8 @@
 import Foundation
 
 struct Constructor: Identifiable, Equatable, Hashable {
-    
+    let id: String
+    let url: URL?
+    let name: String
+    let nationality: String?
 }
