@@ -1,0 +1,69 @@
+//
+//  JolpicaClient.swift
+//  Formula Facts
+//
+//  Created by Jeges Gábor on 2026. 12. 20..
+//
+
+import Foundation
+
+enum JolpicaError: Error {
+    case invalidURL
+    case invalidResponse
+    case badStatus(Int)
+}
+
+final class JolpicaClient {
+    private let session: URLSession
+    private let baseURL: URL
+    
+    init(
+        session: URLSession = .shared,
+        baseURL: URL = URL(string: "https://api.jolpi.ca/ergast/f1/")!
+    ) {
+        self.session = session
+        self.baseURL = baseURL
+    }
+    
+    func fetch(
+        path: String,
+        limit: Int? = 100,
+        offset: Int? = nil
+    ) async throws -> JolpicaResponseDTO {
+        let url = try makeURL(path: path, limit: limit, offset: offset)
+        
+        let (data, response) = try await session.data(from: url)
+        
+        guard let http = response as? HTTPURLResponse else {
+            throw JolpicaError.invalidResponse
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            throw JolpicaError.badStatus(http.statusCode)
+        }
+        
+        return try JSONDecoder().decode(JolpicaResponseDTO.self, from: data)
+    }
+    
+    func makeURL(path: String, limit: Int?, offset: Int?) throws -> URL {
+        guard var components = URLComponents(
+            url: baseURL.appendingPathComponent(path),
+            resolvingAgainstBaseURL: false
+        ) else {
+            throw JolpicaError.invalidURL
+        }
+                
+        var items: [URLQueryItem] = []
+        if let limit {
+            items.append(URLQueryItem(name: "limit", value: String(limit)))
+        }
+        if let offset {
+            items.append(URLQueryItem(name: "offset", value: String(offset)))
+        }
+        components.queryItems = items.isEmpty ? nil : items
+        
+        guard let url = components.url else {
+            throw JolpicaError.invalidURL
+        }
+        return url
+    }
+}
