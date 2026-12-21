@@ -35,4 +35,38 @@ struct GrandPrixDTO: Decodable {
         case sprintQualifying = "SprintQualifying"
         case sprintShootout = "SprintShootout"
     }
+
+    func toGrandPrix() throws -> GrandPrix {
+        guard let parsedSeason = Int(season) else {
+            throw MappingError.invalidNumber(season)
+        }
+        guard let parsedRound = Int(round) else {
+            throw MappingError.invalidNumber(round)
+        }
+        guard let raceStart = ApiDate.parse(date: date, time: time) else {
+            throw MappingError.invalidDate(date)
+        }
+        return GrandPrix(
+            season: parsedSeason,
+            round: parsedRound,
+            name: raceName,
+            url: url.flatMap { URL(string: $0) },
+            circuit: circuit?.toCircuit(),
+            startTime: raceStart,
+            qualifyingTime: sessionTime(qualifying),
+            sprintTime: sessionTime(sprint),
+            firstPracticeTime: sessionTime(firstPractice),
+            secondPracticeTime: sessionTime(secondPractice),
+            thirdPracticeTime: sessionTime(thirdPractice),
+            sprintQualifyingTime: sessionTime(sprintQualifying),
+            sprintShootoutTime: sessionTime(sprintShootout),
+            raceResults: try raceResults?.map { try $0.toRaceResult() },
+            qualifyingResults: try qualifyingResults?.map { try $0.toQualifyingResult() },
+            sprintResults: try sprintResults?.map { try $0.toRaceResult() }
+        )
+    }
+
+    private func sessionTime(_ session: StartTimeDTO?) -> Date? {
+        ApiDate.parse(date: session?.date, time: session?.time)
+    }
 }

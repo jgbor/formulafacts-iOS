@@ -17,4 +17,19 @@ struct QualifyingResultDTO: Decodable {
         case q2 = "Q2"
         case q3 = "Q3"
     }
+
+    func toQualifyingResult() throws -> QualifyingResult {
+        guard let parsedNumber = Int(number) else {
+            throw MappingError.invalidNumber(number)
+        }
+        return QualifyingResult(
+            position: position.flatMap { Int($0) },
+            number: parsedNumber,
+            driver: driver.toDriver(),
+            constructor: constructor?.toConstructor(),
+            q1Time: q1,
+            q2Time: q2,
+            q3Time: q3
+        )
+    }
 }

@@ -18,4 +18,20 @@ struct RaceResultDTO: Decodable {
         case constructor = "Constructor"
         case time = "Time"
     }
+
+    func toRaceResult() throws -> RaceResult {
+        guard let parsedPosition = Int(position) else {
+            throw MappingError.invalidNumber(position)
+        }
+        return RaceResult(
+            position: parsedPosition,
+            positionText: positionText,
+            driver: driver.toDriver(),
+            constructor: constructor?.toConstructor(),
+            startPosition: grid.flatMap { Int($0) },
+            raceTime: time?.time,
+            points: Double(points),
+            status: status
+        )
+    }
 }

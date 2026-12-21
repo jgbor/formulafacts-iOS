@@ -12,4 +12,13 @@ struct ConstructorDTO: Decodable {
     let url: String?
     let name: String
     let nationality: String?
+
+    func toConstructor() -> Constructor {
+        Constructor(
+            id: constructorId,
+            url: url.flatMap { URL(string: $0) },
+            name: name,
+            nationality: nationality
+        )
+    }
 }

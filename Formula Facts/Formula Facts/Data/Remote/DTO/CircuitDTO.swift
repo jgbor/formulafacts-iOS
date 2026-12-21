@@ -10,4 +10,14 @@ struct CircuitDTO: Decodable {
         case circuitId, url, circuitName
         case location = "Location"
     }
+
+    func toCircuit() -> Circuit {
+        Circuit(
+            id: circuitId,
+            name: circuitName,
+            url: URL(string: url),
+            country: location?.country,
+            city: location?.locality
+        )
+    }
 }
