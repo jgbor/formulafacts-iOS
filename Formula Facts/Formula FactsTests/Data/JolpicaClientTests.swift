@@ -53,4 +53,51 @@ struct JolpicaClientTests {
             Issue.record("Wrong error: \(error)")
         }
     }
+
+    private func driversPage(ids: [String], limit: String, offset: String, total: String) -> Data {
+        let drivers = ids
+            .map { #"{"driverId":"\#($0)","givenName":"G","familyName":"F"}"# }
+            .joined(separator: ",")
+        let json = #"{"MRData":{"limit":"\#(limit)","offset":"\#(offset)","total":"\#(total)","DriverTable":{"Drivers":[\#(drivers)]}}}"#
+        return Data(json.utf8)
+    }
+
+    @MainActor
+    @Test func fetchAllMergesAllPagesInOrder() async throws {
+        var requestCount = 0
+        StubURLProtocol.handler = { request in
+            requestCount += 1
+            let offset = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?
+                .queryItems?.first { $0.name == "offset" }?.value ?? "0"
+            let body = offset == "0"
+                ? driversPage(ids: ["a", "b"], limit: "2", offset: "0", total: "3")
+                : driversPage(ids: ["c"], limit: "2", offset: "2", total: "3")
+            return (response(for: request, status: 200), body)
+        }
+
+        let ids = try await makeClient().fetchAll(path: "drivers/") { page in
+            page.data.driverTable?.drivers.map(\.driverId) ?? []
+        }
+
+        #expect(ids == ["a", "b", "c"])
+        #expect(requestCount == 2)
+    }
+
+    @MainActor
+    @Test func fetchAllThrowsWhenServerReportsZeroLimit() async {
+        StubURLProtocol.handler = { request in
+            (response(for: request, status: 200), driversPage(ids: ["a"], limit: "0", offset: "0", total: "5"))
+        }
+
+        do {
+            _ = try await makeClient().fetchAll(path: "drivers/") { page in
+                page.data.driverTable?.drivers ?? []
+            }
+            Issue.record("Expected an error, but fetchAll succeeded")
+        } catch JolpicaError.invalidPagination {
+            // expected
+        } catch {
+            Issue.record("Wrong error: \(error)")
+        }
+    }
 }

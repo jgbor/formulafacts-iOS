@@ -22,4 +22,32 @@ struct StandingDTO: Decodable {
         case constructors = "Constructors"
         case constructor = "Constructor"
     }
+
+    // Like Android's `toStanding(pos)`: a missing `position` falls back to the given one.
+    func toStanding(fallbackPosition: Int = 0) throws -> Standing {
+        let resolvedPosition: Int
+        if let position {
+            guard let parsed = Int(position) else {
+                throw MappingError.invalidNumber(position)
+            }
+            resolvedPosition = parsed
+        } else {
+            resolvedPosition = fallbackPosition
+        }
+        guard let parsedPoints = Double(points) else {
+            throw MappingError.invalidNumber(points)
+        }
+        guard let parsedWins = Int(wins) else {
+            throw MappingError.invalidNumber(wins)
+        }
+        return Standing(
+            position: resolvedPosition,
+            positionText: positionText,
+            points: parsedPoints,
+            wins: parsedWins,
+            driver: driver?.toDriver(),
+            constructors: constructors?.map { $0.toConstructor() },
+            constructor: constructor?.toConstructor()
+        )
+    }
 }

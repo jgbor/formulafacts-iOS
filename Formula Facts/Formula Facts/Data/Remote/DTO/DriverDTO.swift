@@ -16,4 +16,17 @@ struct DriverDTO: Decodable {
     let familyName: String
     let dateOfBirth: String?
     let nationality: String?
+    
+    func toDriver() -> Driver {
+        Driver(
+            id: driverId,
+            permanentNumber: permanentNumber.flatMap { Int($0) },
+            code: code,
+            url: url.flatMap { URL(string: $0) },
+            givenName: givenName,
+            familyName: familyName,
+            dateOfBirth: ApiDate.parse(dateOfBirth),
+            nationality: nationality
+        )
+    }
 }

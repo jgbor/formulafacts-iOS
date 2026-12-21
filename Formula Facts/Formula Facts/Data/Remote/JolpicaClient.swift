@@ -11,6 +11,7 @@ enum JolpicaError: Error {
     case invalidURL
     case invalidResponse
     case badStatus(Int)
+    case invalidPagination
 }
 
 final class JolpicaClient {
@@ -65,5 +66,27 @@ final class JolpicaClient {
             throw JolpicaError.invalidURL
         }
         return url
+    }
+    
+    func fetchAll<Item>(
+        path: String,
+        transformResponse: (JolpicaResponseDTO) -> [Item]
+    ) async throws -> [Item] {
+        var items: [Item] = []
+        var offset = 0
+        var totalCheck = 0
+        repeat {
+            let response = try await fetch(path: path, offset: offset)
+            items.append(contentsOf: transformResponse(response))
+            guard let pageOffset = Int(response.data.offset),
+                  let pageLimit = Int(response.data.limit),
+                  pageLimit > 0,
+                  let total = Int(response.data.total) else {
+                throw JolpicaError.invalidPagination
+            }
+            offset = pageOffset + pageLimit
+            totalCheck = total
+        } while totalCheck > offset
+        return items
     }
 }
