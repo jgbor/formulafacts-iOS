@@ -91,7 +91,8 @@ final class JolpicaService: FormulaService {
         let path = JolpicaPath.build(
             year: year, driverId: driverId, constructorId: constructorId, resource: "results"
         )
-        return try await grandPrixList(path: path)
+        // The API pages by result rows, so one race can arrive split over two pages.
+        return mergingSplitRaces(try await grandPrixList(path: path))
     }
 
     func qualifyingResults(
@@ -136,6 +137,22 @@ final class JolpicaService: FormulaService {
     private func grandPrixList(path: String) async throws -> [GrandPrix] {
         let dtos = try await client.fetchAll(path: path) { $0.data.raceTable?.races ?? [] }
         return try dtos.map { try $0.toGrandPrix() }
+    }
+
+    /// Joins neighbouring entries of the same race into one, keeping their results in order.
+    private func mergingSplitRaces(_ grandPrixList: [GrandPrix]) -> [GrandPrix] {
+        var merged: [GrandPrix] = []
+        for grandPrix in grandPrixList {
+            if var previous = merged.last,
+               previous.season == grandPrix.season,
+               previous.round == grandPrix.round {
+                previous.raceResults = (previous.raceResults ?? []) + (grandPrix.raceResults ?? [])
+                merged[merged.count - 1] = previous
+            } else {
+                merged.append(grandPrix)
+            }
+        }
+        return merged
     }
 
     private func singleGrandPrix(
