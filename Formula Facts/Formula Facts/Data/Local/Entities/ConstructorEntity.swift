@@ -16,6 +16,8 @@ final class ConstructorEntity {
     var nationality: String?
 
     var seasons: [SeasonEntity] = []
+    // Only here as the inverse of `DriverStandingEntity.constructors`; SwiftData needs it.
+    var driverStandings: [DriverStandingEntity] = []
 
     init(
         constructorId: String,
