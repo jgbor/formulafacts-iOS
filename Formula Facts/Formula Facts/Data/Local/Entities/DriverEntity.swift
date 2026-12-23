@@ -56,6 +56,17 @@ extension DriverEntity {
         )
     }
 
+    /// Copies everything except the id, which identifies the row.
+    func update(from driver: Driver) {
+        givenName = driver.givenName
+        familyName = driver.familyName
+        dateOfBirth = driver.dateOfBirth
+        permanentNumber = driver.permanentNumber
+        nationality = driver.nationality
+        url = driver.url
+        code = driver.code
+    }
+    
     func toDriver() -> Driver {
         Driver(
             id: driverId,
