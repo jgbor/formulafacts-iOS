@@ -42,6 +42,13 @@ extension ConstructorEntity {
         )
     }
 
+    /// Copies everything except the id, which identifies the row.
+    func update(from constructor: Constructor) {
+        url = constructor.url
+        name = constructor.name
+        nationality = constructor.nationality
+    }
+    
     func toConstructor() -> Constructor {
         Constructor(
             id: constructorId,

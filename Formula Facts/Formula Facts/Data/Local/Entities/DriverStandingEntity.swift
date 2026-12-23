@@ -20,6 +20,8 @@ final class DriverStandingEntity {
 
     var driver: DriverEntity
     @Relationship(inverse: \ConstructorEntity.driverStandings) var constructors: [ConstructorEntity] = []
+    // A SwiftData array has no guaranteed order, so the team order is kept separately.
+    var constructorIds: [String] = []
 
     init(
         season: Int,
@@ -39,7 +41,7 @@ final class DriverStandingEntity {
 }
 
 extension DriverStandingEntity {
-    /// The driver must be the stored entity. Set `constructors` afterwards (see the store).
+    /// The driver must be the stored entity. Set the teams afterwards with `update`.
     convenience init(_ standing: Standing, season: Int, driver: DriverEntity) {
         self.init(
             season: season,
@@ -51,14 +53,27 @@ extension DriverStandingEntity {
         )
     }
 
+    /// Copies the values. The season and position identify the row, so they stay.
+    func update(from standing: Standing, driver: DriverEntity, constructors: [ConstructorEntity]) {
+        positionText = standing.positionText
+        points = standing.points
+        wins = standing.wins
+        self.driver = driver
+        self.constructors = constructors
+        constructorIds = constructors.map(\.constructorId)
+    }
+    
     func toStanding() -> Standing {
-        Standing(
+        let ordered = constructorIds.compactMap { id in
+            constructors.first { $0.constructorId == id }
+        }
+        return Standing(
             position: position,
             positionText: positionText,
             points: points,
             wins: wins,
             driver: driver.toDriver(),
-            constructors: constructors.map { $0.toConstructor() },
+            constructors: ordered.map { $0.toConstructor() },
             constructor: nil
         )
     }
