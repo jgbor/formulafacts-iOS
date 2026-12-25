@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Driver: Identifiable, Equatable, Hashable {
+nonisolated struct Driver: Identifiable, Equatable, Hashable {
     let id: String
     let permanentNumber: Int?
     let code: String?

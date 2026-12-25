@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Constructor: Identifiable, Equatable, Hashable {
+nonisolated struct Constructor: Identifiable, Equatable, Hashable {
     let id: String
     let url: URL?
     let name: String

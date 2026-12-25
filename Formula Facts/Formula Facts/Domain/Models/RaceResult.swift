@@ -1,4 +1,4 @@
-struct RaceResult: Identifiable, Equatable, Hashable {
+nonisolated struct RaceResult: Identifiable, Equatable, Hashable {
     let position: Int
     let positionText: String
     let driver: Driver
