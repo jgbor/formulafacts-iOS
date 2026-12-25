@@ -1,4 +1,4 @@
-struct Standing: Identifiable, Equatable, Hashable {
+nonisolated struct Standing: Identifiable, Equatable, Hashable {
     let position: Int
     let positionText: String
     let points: Double

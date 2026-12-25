@@ -24,13 +24,35 @@ actor LocalStore {
         try modelContext.save()
     }
 
+    func seasonsOfDriver(id: String) throws -> [Season] {
+        guard let driver = try findDriver(id: id) else { return [] }
+        return driver.seasons.map { $0.toSeason() }.sorted { $0.year < $1.year }
+    }
+
+    func seasonsOfConstructor(id: String) throws -> [Season] {
+        guard let constructor = try findConstructor(id: id) else { return [] }
+        return constructor.seasons.map { $0.toSeason() }.sorted { $0.year < $1.year }
+    }
+
+    func save(seasons: [Season], of driver: Driver) throws {
+        let entity = try upsert(driver)
+        entity.seasons = try seasons.map { try upsert($0) }
+        try modelContext.save()
+    }
+
+    func save(seasons: [Season], of constructor: Constructor) throws {
+        let entity = try upsert(constructor)
+        entity.seasons = try seasons.map { try upsert($0) }
+        try modelContext.save()
+    }
+
     // Drivers
 
     func driversOfSeason(year: Int) throws -> [Driver] {
         guard let season = try findSeason(year: year) else { return [] }
         return season.drivers
             .map { $0.toDriver() }
-            .sorted { $0.familyName < $1.familyName }
+            .sorted { ($0.familyName, $0.givenName) < ($1.familyName, $1.givenName) }
     }
 
     func save(drivers: [Driver], year: Int) throws {
@@ -106,6 +128,8 @@ actor LocalStore {
     }
 
     func save(raceResults: [RaceResult], year: Int, round: Int, kind: SessionKind) throws {
+        try deleteMovedResults(raceResults, year: year, round: round, kind: kind)
+
         for result in raceResults {
             // The driver and constructor must be stored objects before a result can point at them.
             let driver = try upsert(result.driver)
@@ -128,6 +152,58 @@ actor LocalStore {
             ))
         }
         try modelContext.save()
+    }
+
+    /// Every stored race of the season that has results, optionally only one driver's or team's.
+    func raceResultsOfSeason(year: Int, driverId: String?, constructorId: String?) throws -> [GrandPrix] {
+        try races(year: year).compactMap { race in
+            var race = race
+            let results = try raceResults(year: year, round: race.round, kind: .race)
+                .filter { matches($0.driver, $0.constructor, driverId, constructorId) }
+            if results.isEmpty { return nil }
+            race.raceResults = results
+            return race
+        }
+    }
+
+    /// One race with its race, sprint and qualifying results, or nil if none of them are stored.
+    func grandPrixResults(year: Int, round: Int, driverId: String?, constructorId: String?) throws -> GrandPrix? {
+        guard var grandPrix = try race(year: year, round: round) else { return nil }
+
+        let race = try raceResults(year: year, round: round, kind: .race)
+            .filter { matches($0.driver, $0.constructor, driverId, constructorId) }
+        let sprint = try raceResults(year: year, round: round, kind: .sprint)
+            .filter { matches($0.driver, $0.constructor, driverId, constructorId) }
+        let qualifying = try qualifyingResults(year: year, round: round)
+            .filter { matches($0.driver, $0.constructor, driverId, constructorId) }
+        if race.isEmpty && sprint.isEmpty && qualifying.isEmpty { return nil }
+
+        grandPrix.raceResults = race.isEmpty ? nil : race
+        grandPrix.sprintResults = sprint.isEmpty ? nil : sprint
+        grandPrix.qualifyingResults = qualifying.isEmpty ? nil : qualifying
+        return grandPrix
+    }
+
+    /// Saves whatever results the given races carry.
+    func save(results grandPrixList: [GrandPrix]) throws {
+        for grandPrix in grandPrixList {
+            let year = grandPrix.season
+            let round = grandPrix.round
+
+            // A results response has no practice times, so it must not overwrite a stored race.
+            if try race(year: year, round: round) == nil {
+                try save(races: [grandPrix])
+            }
+            if let results = grandPrix.raceResults {
+                try save(raceResults: results, year: year, round: round, kind: .race)
+            }
+            if let results = grandPrix.sprintResults {
+                try save(raceResults: results, year: year, round: round, kind: .sprint)
+            }
+            if let results = grandPrix.qualifyingResults {
+                try save(qualifyingResults: results, year: year, round: round)
+            }
+        }
     }
 
     // Standings
@@ -198,6 +274,42 @@ actor LocalStore {
         let entity = ConstructorEntity(constructor)
         modelContext.insert(entity)
         return entity
+    }
+
+    private func upsert(_ season: Season) throws -> SeasonEntity {
+        let entity = try findOrCreateSeason(year: season.year)
+        entity.url = season.url
+        return entity
+    }
+
+    /// A result's row is identified by its position, so a driver who moved would be left in the old one too.
+    private func deleteMovedResults(_ results: [RaceResult], year: Int, round: Int, kind: SessionKind) throws {
+        let newPositions = Dictionary(
+            results.map { ($0.driver.id, $0.position) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let kindRaw = kind.rawValue
+        let descriptor = FetchDescriptor<RaceResultEntity>(
+            predicate: #Predicate { $0.season == year && $0.round == round && $0.kindRaw == kindRaw }
+        )
+        for stored in try modelContext.fetch(descriptor) {
+            if let position = newPositions[stored.driver.driverId], position != stored.position {
+                modelContext.delete(stored)
+            }
+        }
+        try modelContext.save()
+    }
+
+    /// Like the API path: a driver filter wins over a team filter.
+    private func matches(
+        _ driver: Driver,
+        _ constructor: Constructor?,
+        _ driverId: String?,
+        _ constructorId: String?
+    ) -> Bool {
+        if let driverId { return driver.id == driverId }
+        if let constructorId { return constructor?.id == constructorId }
+        return true
     }
 
     // Lookups

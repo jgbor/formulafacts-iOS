@@ -1,6 +1,6 @@
 import Foundation
 
-struct GrandPrix: Identifiable, Equatable, Hashable {
+nonisolated struct GrandPrix: Identifiable, Equatable, Hashable {
     let season: Int
     let round: Int
     let name: String

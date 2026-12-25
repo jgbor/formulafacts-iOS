@@ -1,4 +1,4 @@
-struct QualifyingResult: Identifiable, Equatable, Hashable {
+nonisolated struct QualifyingResult: Identifiable, Equatable, Hashable {
     let position: Int?
     let number: Int
     let driver: Driver
