@@ -10,23 +10,23 @@ import SwiftData
 
 @main
 struct Formula_FactsApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+    private let repository: FormulaOneRepository
 
+    init() {
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let container = try ModelContainer.formulaFacts()
+            repository = DefaultFormulaOneRepository(
+                service: JolpicaService(),
+                store: LocalStore(modelContainer: container)
+            )
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            fatalError("Could not create the database: \(error)")
         }
-    }()
+    }
 
     var body: some Scene {
         WindowGroup {
-            
+            HomeView(vm: HomeViewModel(repository: repository))
         }
-        .modelContainer(sharedModelContainer)
     }
 }
