@@ -107,7 +107,7 @@ final class FakeFormulaOneRepository: FormulaOneRepository {
 
 // MARK: - Sample data
 
-private enum Sample {
+enum Sample {
     private static func date(_ iso: String) -> Date {
         ISO8601DateFormatter().date(from: iso)!
     }
