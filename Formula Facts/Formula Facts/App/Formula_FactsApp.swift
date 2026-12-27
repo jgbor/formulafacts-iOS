@@ -26,7 +26,7 @@ struct Formula_FactsApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView(vm: HomeViewModel(repository: repository))
+            RootView(repository: repository)
         }
     }
 }

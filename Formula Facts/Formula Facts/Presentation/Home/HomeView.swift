@@ -12,7 +12,7 @@ enum StandingsTab {
 }
 
 struct HomeView: View {
-    @State private var vm: HomeViewModel   // survives redraws
+    @State private var vm: HomeViewModel
     @State private var tab = StandingsTab.drivers
 
     init(vm: HomeViewModel) {
@@ -20,7 +20,6 @@ struct HomeView: View {
     }
 
     var body: some View {
-        // The cards and the picker stay in place; only the standings scroll
         VStack(spacing: 12) {
             cards
                 .padding(.horizontal)
@@ -35,7 +34,6 @@ struct HomeView: View {
             standingsPager
         }
         .overlay {
-            // only when there is nothing to show yet
             if vm.state.isLoading && vm.state.driverStandings.isEmpty {
                 ProgressView()
             }
@@ -47,13 +45,35 @@ struct HomeView: View {
 
     private var cards: some View {
         VStack(spacing: 8) {
-            GrandPrixCard(title: "Next Grand Prix", grandPrix: vm.state.nextGrandPrix, showsDate: true)
-                .foregroundStyle(Color.onF1Red)
-                .background(Color.f1Red, in: RoundedRectangle(cornerRadius: 16))
+            if let next = vm.state.nextGrandPrix {
+                NavigationLink(value: next) {
+                    nextCard
+                }
+                .buttonStyle(.plain)
+            } else {
+                nextCard
+            }
 
-            GrandPrixCard(title: "Previous Grand Prix", grandPrix: vm.state.previousGrandPrix)
-                .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16))
+            if let previous = vm.state.previousGrandPrix {
+                NavigationLink(value: previous) {
+                    previousCard
+                }
+                .buttonStyle(.plain)
+            } else {
+                previousCard
+            }
         }
+    }
+
+    private var previousCard: some View {
+        GrandPrixCard(title: "Previous Grand Prix", grandPrix: vm.state.previousGrandPrix)
+            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16))
+    }
+    
+    private var nextCard: some View {
+        GrandPrixCard(title: "Next Grand Prix", grandPrix: vm.state.nextGrandPrix, showsDate: true)
+            .foregroundStyle(Color.onF1Red)
+            .background(Color.f1Red, in: RoundedRectangle(cornerRadius: 16))
     }
 
     // Swiping changes `tab`, so the picker follows, and the other way round
@@ -84,6 +104,10 @@ struct HomeView: View {
 
 #if DEBUG
 #Preview {
-    HomeView(vm: HomeViewModel(repository: FakeFormulaOneRepository()))
+    // the links are disabled without a stack around them
+    NavigationStack {
+        HomeView(vm: HomeViewModel(repository: FakeFormulaOneRepository()))
+            .navigationDestination(for: GrandPrix.self) { GrandPrixView(grandPrix: $0) }
+    }
 }
 #endif
