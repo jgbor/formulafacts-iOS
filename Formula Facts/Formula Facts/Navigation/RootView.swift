@@ -14,7 +14,7 @@ struct RootView: View {
         NavigationStack {
             HomeView(vm: HomeViewModel(repository: repository))
                 .navigationDestination(for: GrandPrix.self) { grandPrix in
-                    GrandPrixView(grandPrix: grandPrix)
+                    GrandPrixView(vm: GrandPrixViewModel(grandPrix: grandPrix, repository: repository))
                 }
         }
     }

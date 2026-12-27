@@ -101,13 +101,3 @@ struct HomeView: View {
         .ignoresSafeArea(edges: .bottom)
     }
 }
-
-#if DEBUG
-#Preview {
-    // the links are disabled without a stack around them
-    NavigationStack {
-        HomeView(vm: HomeViewModel(repository: FakeFormulaOneRepository()))
-            .navigationDestination(for: GrandPrix.self) { GrandPrixView(grandPrix: $0) }
-    }
-}
-#endif
