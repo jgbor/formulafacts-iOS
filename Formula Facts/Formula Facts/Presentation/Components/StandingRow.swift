@@ -4,6 +4,7 @@ struct StandingRow: View {
     let standing: Standing
     let title: String
     var subtitle: String? = nil
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: 12) {
@@ -25,7 +26,7 @@ struct StandingRow: View {
                 if let subtitle {
                     Text(subtitle)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(colorScheme == .dark ? .primary : .secondary)
                 }
             }
             .lineLimit(1)

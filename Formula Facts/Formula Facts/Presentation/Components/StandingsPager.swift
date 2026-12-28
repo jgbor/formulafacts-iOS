@@ -7,6 +7,7 @@ enum StandingsTab {
 struct StandingsPager: View {
     let driverStandings: [Standing]
     let constructorStandings: [Standing]
+    let isLoading: Bool
 
     @State private var tab = StandingsTab.drivers
 
@@ -30,10 +31,13 @@ struct StandingsPager: View {
                             )
                         }
                         .navigationLinkIndicatorVisibility(.hidden)
+                        .listRowBackground(Color.clear)
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
                 .contentMargins(.top, 8, for: .scrollContent)
+                .overlay { emptyState(driverStandings) }
                 .tag(StandingsTab.drivers)
 
                 List(constructorStandings) { standing in
@@ -42,14 +46,28 @@ struct StandingsPager: View {
                             StandingRow(standing: standing, title: constructor.name)
                         }
                         .navigationLinkIndicatorVisibility(.hidden)
+                        .listRowBackground(Color.clear)
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
                 .contentMargins(.top, 8, for: .scrollContent)
+                .overlay { emptyState(constructorStandings) }
                 .tag(StandingsTab.constructors)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .ignoresSafeArea(edges: .bottom)
+        }
+    }
+
+    @ViewBuilder
+    private func emptyState(_ standings: [Standing]) -> some View {
+        if standings.isEmpty {
+            if isLoading {
+                ProgressView()
+            } else {
+                Text("No data found at this time")
+            }
         }
     }
 }

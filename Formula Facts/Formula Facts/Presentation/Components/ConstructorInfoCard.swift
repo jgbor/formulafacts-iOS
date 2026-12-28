@@ -18,6 +18,7 @@ struct ConstructorInfoCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.primary))
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.black))
     }
 }

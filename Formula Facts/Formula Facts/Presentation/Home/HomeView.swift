@@ -9,7 +9,6 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var vm: HomeViewModel
-    @Environment(\.colorScheme) private var colorScheme
 
     init(vm: HomeViewModel) {
         _vm = State(initialValue: vm)
@@ -24,15 +23,14 @@ struct HomeView: View {
 
             StandingsPager(
                 driverStandings: vm.state.driverStandings,
-                constructorStandings: vm.state.constructorStandings
+                constructorStandings: vm.state.constructorStandings,
+                isLoading: vm.state.isLoading
             )
         }
-        .overlay {
-            if vm.state.isLoading && vm.state.driverStandings.isEmpty {
-                ProgressView()
-            }
-        }
         .task {
+            await vm.send(.load)
+        }
+        .noConnectionBar {
             await vm.send(.load)
         }
         .f1NavigationBar()
@@ -63,7 +61,7 @@ struct HomeView: View {
     private var previousCard: some View {
         GrandPrixCard(title: "Previous Grand Prix", grandPrix: vm.state.previousGrandPrix)
             .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(.primary))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(.black))
             
     }
     
@@ -79,7 +77,7 @@ struct HomeView: View {
         if let year = (vm.state.nextGrandPrix ?? vm.state.previousGrandPrix)?.season {
             NavigationLink("Current Season", value: Route.season(year: year))
                 .buttonStyle(.borderedProminent)
-                .tint(colorScheme == .dark ? Color(.systemGray4) : .black)
+                .tint(.black)
         }
     }
 }

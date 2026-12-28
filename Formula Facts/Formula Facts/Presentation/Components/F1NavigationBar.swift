@@ -9,7 +9,8 @@ import SwiftUI
 
 extension View {
     func f1NavigationBar(_ title: String = "") -> some View {
-        navigationTitle(title)
+        background(Color.screenBackground)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Color.f1Red, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)

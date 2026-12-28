@@ -6,6 +6,7 @@ final class ConstructorViewModel {
     struct State {
         let constructor: Constructor
         var isLoading = false
+        var refreshCount = 0
         var seasons: [Season] = []
         var standings: [Int: Standing] = [:]
         var loadingStandings: Set<Int> = []
@@ -30,6 +31,7 @@ final class ConstructorViewModel {
 
     enum Action {
         case load
+        case refresh
         case loadStanding(year: Int)
         case toggle(year: Int)
     }
@@ -47,6 +49,9 @@ final class ConstructorViewModel {
         switch action {
         case .load:
             await loadSeasons()
+        case .refresh:
+            await loadSeasons()
+            state.refreshCount += 1     // restarts the cards' tasks, so missing standings load
         case .loadStanding(let year):
             await loadStanding(year: year)
         case .toggle(let year):

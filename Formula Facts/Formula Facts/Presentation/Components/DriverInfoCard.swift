@@ -23,7 +23,8 @@ struct DriverInfoCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.primary))
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.black))
     }
 
     private func born(_ date: Date) -> String {
