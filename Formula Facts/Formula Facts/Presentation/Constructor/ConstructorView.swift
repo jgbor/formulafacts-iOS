@@ -15,7 +15,7 @@ struct ConstructorView: View {
                 LazyVStack(spacing: 8) {
                     ForEach(vm.state.seasons) { season in
                         seasonCard(season)
-                            .task {
+                            .task(id: vm.state.refreshCount) {
                                 await vm.send(.loadStanding(year: season.year))
                             }
                     }
@@ -34,6 +34,9 @@ struct ConstructorView: View {
         .padding([.horizontal, .top])
         .task {
             await vm.send(.load)
+        }
+        .noConnectionBar {
+            await vm.send(.refresh)
         }
         .f1NavigationBar()
         .toolbar {

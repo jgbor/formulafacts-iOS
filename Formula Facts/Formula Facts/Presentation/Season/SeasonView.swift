@@ -27,13 +27,14 @@ struct SeasonView: View {
             case .standings:
                 StandingsPager(
                     driverStandings: vm.state.driverStandings,
-                    constructorStandings: vm.state.constructorStandings
+                    constructorStandings: vm.state.constructorStandings,
+                    isLoading: vm.state.isLoading
                 )
                 .padding(.top)
             }
         }
         .overlay {
-            if isEmpty {
+            if tab == .races && vm.state.races.isEmpty {
                 if vm.state.isLoading {
                     ProgressView()
                 } else {
@@ -48,9 +49,12 @@ struct SeasonView: View {
             }
             .pickerStyle(.segmented)
             .padding()
-            .background(.bar)
+            .background(Color.screenBackground)
         }
         .task {
+            await vm.send(.load)
+        }
+        .noConnectionBar {
             await vm.send(.load)
         }
         .f1NavigationBar(String(vm.state.year))
@@ -62,13 +66,6 @@ struct SeasonView: View {
                     }
                 }
             }
-        }
-    }
-
-    private var isEmpty: Bool {
-        switch tab {
-        case .races: vm.state.races.isEmpty
-        case .standings: vm.state.driverStandings.isEmpty && vm.state.constructorStandings.isEmpty
         }
     }
 

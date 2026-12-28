@@ -41,6 +41,9 @@ struct GrandPrixView: View {
         .task {
             await vm.send(.load)
         }
+        .noConnectionBar {
+            await vm.send(.load)
+        }
         .f1NavigationBar(grandPrix.name)
         .toolbar {
             if let url = grandPrix.url {

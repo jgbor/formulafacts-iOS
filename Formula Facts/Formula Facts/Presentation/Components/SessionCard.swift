@@ -28,7 +28,7 @@ struct SessionCard: View {
             }
         }
         .padding(12)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16))
+        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var header: some View {
