@@ -21,11 +21,16 @@ struct StandingsPager: View {
 
             TabView(selection: $tab) {
                 List(driverStandings) { standing in
-                    StandingRow(
-                        standing: standing,
-                        title: standing.driver?.fullName ?? "",
-                        subtitle: standing.constructors?.map(\.name).joined(separator: ", ")
-                    )
+                    if let driver = standing.driver {
+                        NavigationLink(value: Route.driver(driver)) {
+                            StandingRow(
+                                standing: standing,
+                                title: driver.fullName,
+                                subtitle: standing.constructors?.map(\.name).joined(separator: ", ")
+                            )
+                        }
+                        .navigationLinkIndicatorVisibility(.hidden)
+                    }
                 }
                 .listStyle(.plain)
                 .contentMargins(.top, 8, for: .scrollContent)
