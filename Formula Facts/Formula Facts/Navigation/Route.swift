@@ -10,4 +10,5 @@ import Foundation
 enum Route: Hashable {
     case grandPrix(GrandPrix)
     case season(year: Int)
+    case driver(Driver)
 }

@@ -24,6 +24,8 @@ struct RootView: View {
         switch route {
         case .grandPrix(let grandPrix):
             GrandPrixView(vm: GrandPrixViewModel(grandPrix: grandPrix, repository: repository))
+        case .driver(let driver):
+            DriverView(vm: DriverViewModel(driver: driver, repository: repository))
         case .season(let year):
             SeasonView(vm: SeasonViewModel(year: year, repository: repository))
         }

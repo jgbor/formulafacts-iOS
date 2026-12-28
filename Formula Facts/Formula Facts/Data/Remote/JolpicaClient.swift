@@ -33,11 +33,17 @@ final class JolpicaClient {
     ) async throws -> JolpicaResponseDTO {
         let url = try makeURL(path: path, limit: limit, offset: offset)
         
-        let (data, response) = try await session.data(from: url)
-        
-        guard let http = response as? HTTPURLResponse else {
-            throw JolpicaError.invalidResponse
+        var (data, http) = try await load(url)
+
+        // 429: too many requests at once, so wait and try again
+        var retries = 0
+        while http.statusCode == 429 && retries < 5 {
+            let seconds = http.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init) ?? 1
+            try await Task.sleep(for: .seconds(min(seconds, 5)))
+            (data, http) = try await load(url)
+            retries += 1
         }
+
         guard (200..<300).contains(http.statusCode) else {
             throw JolpicaError.badStatus(http.statusCode)
         }
@@ -45,6 +51,15 @@ final class JolpicaClient {
         return try JSONDecoder().decode(JolpicaResponseDTO.self, from: data)
     }
     
+    private func load(_ url: URL) async throws -> (Data, HTTPURLResponse) {
+        let (data, response) = try await session.data(from: url)
+
+        guard let http = response as? HTTPURLResponse else {
+            throw JolpicaError.invalidResponse
+        }
+        return (data, http)
+    }
+
     func makeURL(path: String, limit: Int?, offset: Int?) throws -> URL {
         guard var components = URLComponents(
             url: baseURL.appendingPathComponent(path),

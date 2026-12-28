@@ -1,0 +1,100 @@
+import Foundation
+import Observation
+
+@Observable
+final class DriverViewModel {
+    struct State {
+        let driver: Driver
+        var isLoading = false
+        var seasons: [Season] = []
+        var standings: [Int: Standing] = [:]
+        var loadingStandings: Set<Int> = []
+        var expandedYear: Int?
+        var races: [Int: [GrandPrix]] = [:]
+        var raceResults: [Int: [GrandPrix]] = [:]
+        var loadingResults: Set<Int> = []
+
+        func racesWithResults(of year: Int) -> [GrandPrix] {
+            (races[year] ?? []).map { race in
+                var race = race
+                race.raceResults = raceResults[year]?.first { $0.round == race.round }?.raceResults
+                return race
+            }
+        }
+    }
+
+    enum Action {
+        case load
+        case loadStanding(year: Int)
+        case toggle(year: Int)
+    }
+
+    private(set) var state: State
+
+    private let repository: FormulaOneRepository
+
+    init(driver: Driver, repository: FormulaOneRepository) {
+        self.state = State(driver: driver)
+        self.repository = repository
+    }
+
+    func send(_ action: Action) async {
+        switch action {
+        case .load:
+            await loadSeasons()
+        case .loadStanding(let year):
+            await loadStanding(year: year)
+        case .toggle(let year):
+            await toggle(year: year)
+        }
+    }
+
+    private func loadSeasons() async {
+        state.isLoading = true
+        await collect(repository.seasonsOfDriver(state.driver)) { seasons in
+            state.seasons = seasons.sorted { $0.year > $1.year }
+        }
+        state.isLoading = false
+    }
+
+    private func loadStanding(year: Int) async {
+        guard state.standings[year] == nil, !state.loadingStandings.contains(year) else { return }
+
+        state.loadingStandings.insert(year)
+        await collect(repository.driverStandings(year: year)) { standings in
+            state.standings[year] = standings.first { $0.driver?.id == state.driver.id }
+        }
+        state.loadingStandings.remove(year)
+    }
+
+    private func toggle(year: Int) async {
+        guard state.expandedYear != year else {
+            state.expandedYear = nil
+            return
+        }
+        state.expandedYear = year
+
+        state.loadingResults.insert(year)
+        async let races: Void = loadRaces(year: year)
+        async let results: Void = loadRaceResults(year: year)
+        _ = await (races, results)
+        state.loadingResults.remove(year)
+    }
+
+    private func loadRaces(year: Int) async {
+        await collect(repository.racesOfSeason(year: year)) { state.races[year] = $0 }
+    }
+
+    private func loadRaceResults(year: Int) async {
+        let results = repository.raceResultsOfSeason(year: year, driverId: state.driver.id, constructorId: nil)
+        await collect(results) { state.raceResults[year] = $0 }
+    }
+
+    private func collect<Value>(_ stream: DataStream<Value>, update: (Value) -> Void) async {
+        do {
+            for try await value in stream {
+                update(value)
+            }
+        } catch {}
+    }
+}
