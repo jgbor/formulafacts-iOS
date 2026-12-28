@@ -13,9 +13,19 @@ struct RootView: View {
     var body: some View {
         NavigationStack {
             HomeView(vm: HomeViewModel(repository: repository))
-                .navigationDestination(for: GrandPrix.self) { grandPrix in
-                    GrandPrixView(vm: GrandPrixViewModel(grandPrix: grandPrix, repository: repository))
+                .navigationDestination(for: Route.self) { route in
+                    destination(for: route)
                 }
+        }
+    }
+
+    @ViewBuilder
+    private func destination(for route: Route) -> some View {
+        switch route {
+        case .grandPrix(let grandPrix):
+            GrandPrixView(vm: GrandPrixViewModel(grandPrix: grandPrix, repository: repository))
+        case .season(let year):
+            SeasonView(vm: SeasonViewModel(year: year, repository: repository))
         }
     }
 }

@@ -41,8 +41,7 @@ struct GrandPrixView: View {
         .task {
             await vm.send(.load)
         }
-        .navigationTitle(grandPrix.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .f1NavigationBar(grandPrix.name)
         .toolbar {
             if let url = grandPrix.url {
                 Link(destination: url) {

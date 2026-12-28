@@ -13,6 +13,10 @@ struct Formula_FactsApp: App {
     private let repository: FormulaOneRepository
 
     init() {
+        let segments = UISegmentedControl.appearance()
+        segments.selectedSegmentTintColor = UIColor(resource: .f1Red)
+        segments.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
+        
         do {
             let container = try ModelContainer.formulaFacts()
             repository = DefaultFormulaOneRepository(
