@@ -9,7 +9,7 @@ import Foundation
 
 enum Route: Hashable {
     case grandPrix(GrandPrix)
-    case season(year: Int)
+    case season(year: Int, tab: SeasonTab = .races)
     case driver(Driver)
     case constructor(Constructor)
 }
