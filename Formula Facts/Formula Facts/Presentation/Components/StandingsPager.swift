@@ -1,0 +1,45 @@
+import SwiftUI
+
+enum StandingsTab {
+    case drivers, constructors
+}
+
+struct StandingsPager: View {
+    let driverStandings: [Standing]
+    let constructorStandings: [Standing]
+
+    @State private var tab = StandingsTab.drivers
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Picker("Standings", selection: $tab) {
+                Text("Drivers").tag(StandingsTab.drivers)
+                Text("Constructors").tag(StandingsTab.constructors)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+
+            TabView(selection: $tab) {
+                List(driverStandings) { standing in
+                    StandingRow(
+                        standing: standing,
+                        title: standing.driver?.fullName ?? "",
+                        subtitle: standing.constructors?.map(\.name).joined(separator: ", ")
+                    )
+                }
+                .listStyle(.plain)
+                .contentMargins(.top, 8, for: .scrollContent)
+                .tag(StandingsTab.drivers)
+
+                List(constructorStandings) { standing in
+                    StandingRow(standing: standing, title: standing.constructor?.name ?? "")
+                }
+                .listStyle(.plain)
+                .contentMargins(.top, 8, for: .scrollContent)
+                .tag(StandingsTab.constructors)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .ignoresSafeArea(edges: .bottom)
+        }
+    }
+}

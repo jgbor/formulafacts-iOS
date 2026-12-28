@@ -16,6 +16,8 @@ final class SeasonViewModel {
         var season: Season?
         var races: [GrandPrix] = []
         var raceResults: [GrandPrix] = []
+        var driverStandings: [Standing] = []
+        var constructorStandings: [Standing] = []
 
         var racesWithResults: [GrandPrix] {
             races.map { race in
@@ -52,7 +54,9 @@ final class SeasonViewModel {
         async let season: Void = loadSeason()
         async let races: Void = loadRaces()
         async let results: Void = loadRaceResults()
-        _ = await (season, races, results)
+        async let drivers: Void = loadDriverStandings()
+        async let constructors: Void = loadConstructorStandings()
+        _ = await (season, races, results, drivers, constructors)
 
         state.isLoading = false
     }
@@ -70,6 +74,14 @@ final class SeasonViewModel {
     private func loadRaceResults() async {
         let results = repository.raceResultsOfSeason(year: state.year, driverId: nil, constructorId: nil)
         await collect(results) { state.raceResults = $0 }
+    }
+
+    private func loadDriverStandings() async {
+        await collect(repository.driverStandings(year: state.year)) { state.driverStandings = $0 }
+    }
+
+    private func loadConstructorStandings() async {
+        await collect(repository.constructorStandings(year: state.year)) { state.constructorStandings = $0 }
     }
 
     private func collect<Value>(_ stream: DataStream<Value>, update: (Value) -> Void) async {

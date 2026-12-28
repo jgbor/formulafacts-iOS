@@ -7,13 +7,8 @@
 
 import SwiftUI
 
-enum StandingsTab {
-    case drivers, constructors
-}
-
 struct HomeView: View {
     @State private var vm: HomeViewModel
-    @State private var tab = StandingsTab.drivers
     @Environment(\.colorScheme) private var colorScheme
 
     init(vm: HomeViewModel) {
@@ -27,14 +22,10 @@ struct HomeView: View {
             
             seasonButton
 
-            Picker("Standings", selection: $tab) {
-                Text("Drivers").tag(StandingsTab.drivers)
-                Text("Constructors").tag(StandingsTab.constructors)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal)
-
-            standingsPager
+            StandingsPager(
+                driverStandings: vm.state.driverStandings,
+                constructorStandings: vm.state.constructorStandings
+            )
         }
         .overlay {
             if vm.state.isLoading && vm.state.driverStandings.isEmpty {
@@ -90,29 +81,5 @@ struct HomeView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(colorScheme == .dark ? Color(.systemGray4) : .black)
         }
-    }
-
-    private var standingsPager: some View {
-        TabView(selection: $tab) {
-            List(vm.state.driverStandings) { standing in
-                StandingRow(
-                    standing: standing,
-                    title: standing.driver?.fullName ?? "",
-                    subtitle: standing.constructors?.map(\.name).joined(separator: ", ")
-                )
-            }
-            .listStyle(.plain)
-            .contentMargins(.top, 8, for: .scrollContent)
-            .tag(StandingsTab.drivers)
-
-            List(vm.state.constructorStandings) { standing in
-                StandingRow(standing: standing, title: standing.constructor?.name ?? "")
-            }
-            .listStyle(.plain)
-            .contentMargins(.top, 8, for: .scrollContent)
-            .tag(StandingsTab.constructors)
-        }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .ignoresSafeArea(edges: .bottom)
     }
 }
