@@ -13,10 +13,11 @@ enum SeasonTab {
 
 struct SeasonView: View {
     @State private var vm: SeasonViewModel
-    @State private var tab = SeasonTab.races
+    @State private var tab: SeasonTab
 
-    init(vm: SeasonViewModel) {
+    init(vm: SeasonViewModel, initialTab: SeasonTab = .races) {
         _vm = State(initialValue: vm)
+        _tab = State(initialValue: initialTab)
     }
 
     var body: some View {
