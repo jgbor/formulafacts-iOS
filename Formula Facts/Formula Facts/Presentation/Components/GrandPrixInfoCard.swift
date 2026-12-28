@@ -37,6 +37,7 @@ struct GrandPrixInfoCard: View {
         .padding()
         .foregroundStyle(Color.onF1Red)
         .background(Color.f1Red, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.black))
     }
 
     private var weekend: String {
