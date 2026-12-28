@@ -37,7 +37,12 @@ struct StandingsPager: View {
                 .tag(StandingsTab.drivers)
 
                 List(constructorStandings) { standing in
-                    StandingRow(standing: standing, title: standing.constructor?.name ?? "")
+                    if let constructor = standing.constructor {
+                        NavigationLink(value: Route.constructor(constructor)) {
+                            StandingRow(standing: standing, title: constructor.name)
+                        }
+                        .navigationLinkIndicatorVisibility(.hidden)
+                    }
                 }
                 .listStyle(.plain)
                 .contentMargins(.top, 8, for: .scrollContent)

@@ -26,6 +26,8 @@ struct RootView: View {
             GrandPrixView(vm: GrandPrixViewModel(grandPrix: grandPrix, repository: repository))
         case .driver(let driver):
             DriverView(vm: DriverViewModel(driver: driver, repository: repository))
+        case .constructor(let constructor):
+            ConstructorView(vm: ConstructorViewModel(constructor: constructor, repository: repository))
         case .season(let year):
             SeasonView(vm: SeasonViewModel(year: year, repository: repository))
         }
