@@ -34,6 +34,27 @@ struct HomeView: View {
             await vm.send(.load)
         }
         .f1NavigationBar()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                notificationMenu
+            }
+        }
+    }
+
+    private var notificationMenu: some View {
+        Menu("Notifications", systemImage: "bell.fill") {
+            Toggle("Races", isOn: notificationBinding(.race))
+            Toggle("Qualifying", isOn: notificationBinding(.qualifying))
+            Toggle("Practice", isOn: notificationBinding(.practice))
+        }
+        .menuActionDismissBehavior(.disabled)
+    }
+
+    private func notificationBinding(_ type: NotificationType) -> Binding<Bool> {
+        Binding(
+            get: { vm.state.enabledNotifications.contains(type) },
+            set: { enabled in Task { await vm.send(.setNotification(type, enabled: enabled)) } }
+        )
     }
 
     private var cards: some View {
