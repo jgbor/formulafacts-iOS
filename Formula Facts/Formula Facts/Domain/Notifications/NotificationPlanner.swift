@@ -29,17 +29,17 @@ nonisolated enum NotificationPlanner {
 
                     let sessions: [(name: String, start: Date?)] = switch type {
                     case .practice: [
-                        ("FP1", race.firstPracticeTime),
-                        ("FP2", race.secondPracticeTime),
-                        ("FP3", race.thirdPracticeTime),
+                        (String(localized: "FP1"), race.firstPracticeTime),
+                        (String(localized: "FP2"), race.secondPracticeTime),
+                        (String(localized: "FP3"), race.thirdPracticeTime),
                     ]
                     case .qualifying: [
-                        ("Qualifying", race.qualifyingTime),
-                        ("Sprint qualifying", race.sprintQualifyingTime),
+                        (String(localized: "Qualifying"), race.qualifyingTime),
+                        (String(localized: "Sprint qualifying"), race.sprintQualifyingTime),
                     ]
                     case .race: [
-                        ("Race", race.startTime),
-                        ("Sprint race", race.sprintTime),
+                        (String(localized: "Race"), race.startTime),
+                        (String(localized: "Sprint race"), race.sprintTime),
                     ]
                     }
 
@@ -51,7 +51,7 @@ nonisolated enum NotificationPlanner {
                         let plannedNoti = PlannedNotification(
                             id: "\(race.id)-\(session.name)",
                             title: race.name,
-                            body: "\(session.name) starts in \(warningTime / 60) minutes",
+                            body: String(localized: "\(session.name) starts in \(warningTime / 60) minutes"),
                             fireDate: fireDate
                         )
                         notifications.append(plannedNoti)

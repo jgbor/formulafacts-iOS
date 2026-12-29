@@ -13,7 +13,7 @@ struct ConstructorRaceRow: View {
                     .fontWeight(.semibold)
 
                 if let points = combinedPoints {
-                    Text("\(points.formatted()) \(points == 1 ? "point" : "points")")
+                    Text("\(points, specifier: "%g") points")
                         .font(.subheadline)
                 }
             }

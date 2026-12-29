@@ -14,7 +14,7 @@ struct RaceResultRow: View {
             Text(result.raceTime ?? "")
 
             if let points = result.points, points > 0 {
-                Text("\(points.formatted()) \(points == 1 ? "point" : "points")")
+                Text("\(points, specifier: "%g") points")
             }
         }
     }

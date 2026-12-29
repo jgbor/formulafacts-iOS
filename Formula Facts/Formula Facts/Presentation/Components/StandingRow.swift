@@ -34,7 +34,7 @@ struct StandingRow: View {
 
             Spacer()
 
-            Text("\(standing.points.formatted()) \(standing.points == 1 ? "point" : "points")")
+            Text("\(standing.points, specifier: "%g") points")
                 .monospacedDigit()
         }
     }

@@ -37,7 +37,7 @@ struct QualifyingResultRow: View {
     }
 
     private func lap(_ session: String, _ time: String, isBest: Bool) -> some View {
-        Text("\(session): \(time.isEmpty ? "No time" : time)")
+        Text("\(session): \(time.isEmpty ? String(localized: "No time") : time)")
             .fontWeight(isBest ? .bold : .regular)
     }
 }

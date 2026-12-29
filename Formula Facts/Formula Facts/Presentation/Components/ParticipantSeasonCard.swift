@@ -30,7 +30,7 @@ struct ParticipantSeasonCard<Content: View>: View {
                 if isLoading {
                     ProgressView()
                 } else if let standing {
-                    Text("Placement: \(standing.positionText), \(standing.points.formatted()) \(standing.points == 1 ? "point" : "points")")
+                    Text("Placement: \(standing.positionText), \(standing.points, specifier: "%g") points")
                         .font(.subheadline)
                 }
             }

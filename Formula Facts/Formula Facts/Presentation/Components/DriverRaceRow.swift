@@ -26,7 +26,7 @@ struct DriverRaceRow: View {
                         .fontWeight(.bold)
 
                     if let points = result.points {
-                        Text("\(points.formatted()) \(points == 1 ? "point" : "points")")
+                        Text("\(points, specifier: "%g") points")
                     }
                 }
                 .font(.subheadline)

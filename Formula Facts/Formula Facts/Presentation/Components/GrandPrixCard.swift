@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct GrandPrixCard: View {
-    let title: String
+    let title: LocalizedStringResource
     let grandPrix: GrandPrix?
     var showsDate = false
 
