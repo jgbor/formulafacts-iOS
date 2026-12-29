@@ -39,15 +39,19 @@ final class ConstructorViewModel {
     private(set) var state: State
 
     private let repository: FormulaOneRepository
+    private let analytics: AnalyticsTracking
+    private var hasTrackedView = false
 
-    init(constructor: Constructor, repository: FormulaOneRepository) {
+    init(constructor: Constructor, repository: FormulaOneRepository, analytics: AnalyticsTracking) {
         self.state = State(constructor: constructor)
         self.repository = repository
+        self.analytics = analytics
     }
 
     func send(_ action: Action) async {
         switch action {
         case .load:
+            trackView()
             await loadSeasons()
         case .refresh:
             await loadSeasons()
@@ -57,6 +61,13 @@ final class ConstructorViewModel {
         case .toggle(let year):
             await toggle(year: year)
         }
+    }
+
+    // once per screen: load also runs again on reconnect and on coming back
+    private func trackView() {
+        guard !hasTrackedView else { return }
+        hasTrackedView = true
+        analytics.track(.screenViewed(.constructor, id: state.constructor.id, name: state.constructor.name))
     }
 
     private func loadSeasons() async {

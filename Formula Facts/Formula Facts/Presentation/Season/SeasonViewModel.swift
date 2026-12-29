@@ -35,17 +35,28 @@ final class SeasonViewModel {
     private(set) var state: State
 
     private let repository: FormulaOneRepository
+    private let analytics: AnalyticsTracking
+    private var hasTrackedView = false
 
-    init(year: Int, repository: FormulaOneRepository) {
+    init(year: Int, repository: FormulaOneRepository, analytics: AnalyticsTracking) {
         self.state = State(year: year)
         self.repository = repository
+        self.analytics = analytics
     }
 
     func send(_ action: Action) async {
         switch action {
         case .load:
+            trackView()
             await load()
         }
+    }
+
+    // once per screen: load also runs again on reconnect and on coming back
+    private func trackView() {
+        guard !hasTrackedView else { return }
+        hasTrackedView = true
+        analytics.track(.screenViewed(.season, id: String(state.year), name: String(state.year)))
     }
 
     private func load() async {
