@@ -14,7 +14,8 @@ import FirebaseCore
 struct Formula_FactsApp: App {
     private let repository: FormulaOneRepository
     private let notifications: NotificationUpdater
-    private let notificationDelegate = ForegroundNotificationDelegate()
+    private let analytics: AnalyticsTracking = FirebaseAnalyticsTracker()
+    private let notificationDelegate: NotificationDelegate
 
     init() {
         FirebaseApp.configure()
@@ -38,12 +39,13 @@ struct Formula_FactsApp: App {
             settings: UserDefaultsNotificationSettings(),
             scheduler: UserNotificationScheduler()
         )
+        notificationDelegate = NotificationDelegate(analytics: analytics)
         UNUserNotificationCenter.current().delegate = notificationDelegate
     }
 
     var body: some Scene {
         WindowGroup {
-            RootView(repository: repository, notifications: notifications)
+            RootView(repository: repository, notifications: notifications, analytics: analytics)
         }
     }
 }

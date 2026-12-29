@@ -30,9 +30,12 @@ final class HomeViewModel {
 
     private let notifications: NotificationUpdater
 
-    init(repository: FormulaOneRepository, notifications: NotificationUpdater) {
+    private let analytics: AnalyticsTracking
+
+    init(repository: FormulaOneRepository, notifications: NotificationUpdater, analytics: AnalyticsTracking) {
         self.repository = repository
         self.notifications = notifications
+        self.analytics = analytics
     }
 
     func send(_ action: Action) async {
@@ -42,6 +45,10 @@ final class HomeViewModel {
         case .setNotification(let type, let enabled):
             await notifications.setEnabled(enabled, for: type)
             state.enabledNotifications = notifications.enabledTypes
+            // not enabled if the permission was denied
+            if enabled, state.enabledNotifications.contains(type) {
+                analytics.track(.notificationsEnabled(type))
+            }
         }
     }
 

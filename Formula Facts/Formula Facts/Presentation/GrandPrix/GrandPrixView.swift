@@ -86,7 +86,8 @@ struct GrandPrixView: View {
     NavigationStack {
         GrandPrixView(vm: GrandPrixViewModel(
             grandPrix: Sample.previousGrandPrix,
-            repository: FakeFormulaOneRepository()
+            repository: FakeFormulaOneRepository(),
+            analytics: FakeAnalyticsTracker()
         ))
     }
 }
