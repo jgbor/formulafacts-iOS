@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SessionCard: View {
-    let name: String
+    let name: LocalizedStringResource
     let startTime: Date
     var raceResults: [RaceResult] = []
     var qualifyingResults: [QualifyingResult] = []

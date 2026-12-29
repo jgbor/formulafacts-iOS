@@ -45,7 +45,7 @@ struct DrawerView: View {
     }
 
     private func section<Rows: View>(
-        _ title: String,
+        _ title: LocalizedStringResource,
         isEmpty: Bool,
         @ViewBuilder rows: () -> Rows
     ) -> some View {
@@ -81,8 +81,8 @@ struct DrawerView: View {
                 set: { expandedYear = $0 ? year : nil }
             )
         ) {
-            row("Races", route: .season(year: year, tab: .races))
-            row("Standings", route: .season(year: year, tab: .standings))
+            row(String(localized: "Races"), route: .season(year: year, tab: .races))
+            row(String(localized: "Standings"), route: .season(year: year, tab: .standings))
         }
         .tint(.primary)
     }

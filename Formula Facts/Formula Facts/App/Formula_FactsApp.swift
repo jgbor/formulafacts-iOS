@@ -7,10 +7,13 @@
 
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 @main
 struct Formula_FactsApp: App {
     private let repository: FormulaOneRepository
+    private let notifications: NotificationUpdater
+    private let notificationDelegate = ForegroundNotificationDelegate()
 
     init() {
         let segments = UISegmentedControl.appearance()
@@ -26,11 +29,18 @@ struct Formula_FactsApp: App {
         } catch {
             fatalError("Could not create the database: \(error)")
         }
+
+        notifications = NotificationUpdater(
+            repository: repository,
+            settings: UserDefaultsNotificationSettings(),
+            scheduler: UserNotificationScheduler()
+        )
+        UNUserNotificationCenter.current().delegate = notificationDelegate
     }
 
     var body: some Scene {
         WindowGroup {
-            RootView(repository: repository)
+            RootView(repository: repository, notifications: notifications)
         }
     }
 }

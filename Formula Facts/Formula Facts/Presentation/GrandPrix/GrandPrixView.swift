@@ -1,12 +1,12 @@
 import SwiftUI
 
 private struct Session: Identifiable {
-    let name: String
+    let name: LocalizedStringResource
     let startTime: Date
     var raceResults: [RaceResult] = []
     var qualifyingResults: [QualifyingResult] = []
 
-    var id: String { "\(name) \(startTime)" }
+    var id: String { "\(name.key) \(startTime)" }
 }
 
 struct GrandPrixView: View {
@@ -70,7 +70,7 @@ struct GrandPrixView: View {
     }
 
     private func session(
-        _ name: String,
+        _ name: LocalizedStringResource,
         _ startTime: Date?,
         race: [RaceResult]? = nil,
         qualifying: [QualifyingResult]? = nil
