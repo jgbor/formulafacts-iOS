@@ -16,29 +16,38 @@ final class HomeViewModel {
         var previousGrandPrix: GrandPrix?
         var driverStandings: [Standing] = []
         var constructorStandings: [Standing] = []
+        var enabledNotifications: Set<NotificationType> = []
     }
 
     enum Action {
         case load
+        case setNotification(NotificationType, enabled: Bool)
     }
 
     private(set) var state = State()      // anyone reads, only the store writes
 
     private let repository: FormulaOneRepository
 
-    init(repository: FormulaOneRepository) {
+    private let notifications: NotificationUpdater
+
+    init(repository: FormulaOneRepository, notifications: NotificationUpdater) {
         self.repository = repository
+        self.notifications = notifications
     }
 
     func send(_ action: Action) async {
         switch action {
         case .load:
             await load()
+        case .setNotification(let type, let enabled):
+            await notifications.setEnabled(enabled, for: type)
+            state.enabledNotifications = notifications.enabledTypes
         }
     }
 
     private func load() async {
         state.isLoading = true
+        state.enabledNotifications = notifications.enabledTypes
 
         // all four run at the same time
         async let next: Void = loadNextGrandPrix()
@@ -48,6 +57,8 @@ final class HomeViewModel {
         _ = await (next, previous, drivers, constructors)
 
         state.isLoading = false
+
+        await notifications.reschedule()
     }
 
     private func loadNextGrandPrix() async {

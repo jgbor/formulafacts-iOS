@@ -9,12 +9,13 @@ import SwiftUI
 
 struct RootView: View {
     let repository: FormulaOneRepository
+    let notifications: NotificationUpdater
     @State private var path: [Route] = []
     @State private var showsDrawer = false
     
     var body: some View {
         NavigationStack(path: $path) {
-            HomeView(vm: HomeViewModel(repository: repository))
+            HomeView(vm: HomeViewModel(repository: repository, notifications: notifications))
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Menu", systemImage: "line.3.horizontal") {
