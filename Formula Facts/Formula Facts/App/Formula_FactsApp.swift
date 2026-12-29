@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 import UserNotifications
+import FirebaseCore
 
 @main
 struct Formula_FactsApp: App {
@@ -16,6 +17,8 @@ struct Formula_FactsApp: App {
     private let notificationDelegate = ForegroundNotificationDelegate()
 
     init() {
+        FirebaseApp.configure()
+
         let segments = UISegmentedControl.appearance()
         segments.selectedSegmentTintColor = UIColor(resource: .f1Red)
         segments.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
