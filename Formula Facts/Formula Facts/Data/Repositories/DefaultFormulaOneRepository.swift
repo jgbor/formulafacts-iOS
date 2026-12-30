@@ -191,7 +191,9 @@ final class DefaultFormulaOneRepository: FormulaOneRepository {
                 return seasons.isEmpty ? nil : seasons
             },
             network: { try await self.service.seasonsOfDriver(driver.id) },
-            save: { try await self.store.save(seasons: $0, of: driver) }
+            save: { try await self.store.save(seasons: $0, of: driver) },
+            // Loading a season's drivers stores that single season for each of them
+            showsStoredFirst: false
         )
     }
 
@@ -202,7 +204,8 @@ final class DefaultFormulaOneRepository: FormulaOneRepository {
                 return seasons.isEmpty ? nil : seasons
             },
             network: { try await self.service.seasonsOfConstructor(constructor.id) },
-            save: { try await self.store.save(seasons: $0, of: constructor) }
+            save: { try await self.store.save(seasons: $0, of: constructor) },
+            showsStoredFirst: false
         )
     }
 
@@ -257,26 +260,33 @@ final class DefaultFormulaOneRepository: FormulaOneRepository {
     private func cacheThenNetwork<Value: Equatable & Sendable>(
         local: @escaping () async throws -> Value?,
         network: @escaping () async throws -> Value,
-        save: @escaping (Value) async throws -> Void
+        save: @escaping (Value) async throws -> Void,
+        // false if the stored data may be only a part, which then serves as a fallback only
+        showsStoredFirst: Bool = true
     ) -> DataStream<Value> {
         DataStream { continuation in
             let task = Task {
                 var cached: Value?
+                var shown: Value?
                 do {
                     cached = try await local()
-                    if let cached {
+                    if let cached, showsStoredFirst {
                         continuation.yield(cached)
+                        shown = cached
                     }
 
                     let fresh = try await network()
                     try await save(fresh)
 
                     let updated = try await local() ?? fresh
-                    if updated != cached {
+                    if updated != shown {
                         continuation.yield(updated)
                     }
                     continuation.finish()
                 } catch {
+                    if let cached, shown == nil {
+                        continuation.yield(cached)
+                    }
                     // with cached data on screen, end quietly
                     continuation.finish(throwing: cached == nil ? error : nil)
                 }

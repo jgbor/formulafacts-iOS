@@ -100,4 +100,34 @@ struct JolpicaClientTests {
             Issue.record("Wrong error: \(error)")
         }
     }
+
+    // Here because this suite is serialized and StubURLProtocol has one shared handler.
+    @MainActor
+    @Test func partlyStoredSeasonsAreOnlyAFallback() async throws {
+        let store = LocalStore(modelContainer: try .formulaFacts(inMemory: true))
+        let team = Constructor(id: "mercedes", url: nil, name: "Mercedes", nationality: nil)
+        try await store.save(seasons: [Season(year: 2026, url: nil)], of: team)
+        let repository = DefaultFormulaOneRepository(
+            service: JolpicaService(client: makeClient()), store: store)
+        let allSeasons = #"{"MRData":{"limit":"100","offset":"0","total":"2","SeasonTable":{"Seasons":[{"season":"1954"},{"season":"2026"}]}}}"#
+
+        StubURLProtocol.handler = { request in
+            (response(for: request, status: 500), Data())
+        }
+        var offline: [[Int]] = []
+        for try await seasons in repository.seasonsOfConstructor(team) {
+            offline.append(seasons.map(\.year))
+        }
+
+        StubURLProtocol.handler = { request in
+            (response(for: request, status: 200), Data(allSeasons.utf8))
+        }
+        var online: [[Int]] = []
+        for try await seasons in repository.seasonsOfConstructor(team) {
+            online.append(seasons.map(\.year))
+        }
+
+        #expect(offline == [[2026]])
+        #expect(online == [[1954, 2026]])
+    }
 }
